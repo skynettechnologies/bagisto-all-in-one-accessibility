@@ -111,6 +111,15 @@
     }
   }
 
+  /**
+   * True when an axis uses its start side (left / top) instead of its end side (right / bottom):
+   * the end side has no positive value, and the start side has one, or is the only side saved
+   * (for example "0" while the end side is null). Otherwise the end side is used.
+   */
+  function startSide(start, end) {
+    return !(num(end) > 0) && (num(start) > 0 || (isSet(start) && !isSet(end)));
+  }
+
   /** Set one axis of the exact offsets (a whole number, 0 - 500 px) */
   function setAxis(axis, direction, value) {
     $('#mobile_' + axis + '_dir').value = direction;
@@ -144,17 +153,18 @@
     checkRadio('position_mobile', positionValue(r.widget_position_mobile));
     updateMobilePreview();
 
-    // Horizontal: center offset first, then right wins over left (as on desktop)
+    // Horizontal: center offset first, then right wins over left (as on desktop: only a
+    // positive value wins, and with 0 px the side that was saved is kept, see startSide)
     if (isSet(r.widget_position_horizontal_center_offset_mobile)) {
       setAxis('x', 'center', r.widget_position_horizontal_center_offset_mobile);
-    } else if (num(r.widget_position_left_mobile) > 0 && !(num(r.widget_position_right_mobile) > 0)) {
+    } else if (startSide(r.widget_position_left_mobile, r.widget_position_right_mobile)) {
       setAxis('x', 'left', r.widget_position_left_mobile);
     } else {
       setAxis('x', 'right', r.widget_position_right_mobile);
     }
 
     // Vertical: bottom wins over top (as on desktop)
-    if (num(r.widget_position_top_mobile) > 0 && !(num(r.widget_position_bottom_mobile) > 0)) {
+    if (startSide(r.widget_position_top_mobile, r.widget_position_bottom_mobile)) {
       setAxis('y', 'top', r.widget_position_top_mobile);
     } else {
       setAxis('y', 'bottom', r.widget_position_bottom_mobile);

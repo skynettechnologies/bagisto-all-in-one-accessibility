@@ -1,6 +1,10 @@
 # Changelog
 
-## 2.0.2 (unreleased)
+## 2.0.3 (unreleased)
+
+- Fixed: an exact position saved as "To the left" or "To the top" with 0 px loaded back as "To the right" / "To the bottom". The settings page now keeps the side that was saved, on desktop and for the mobile position. A positive value still wins, and right / bottom still win when both sides have one.
+
+## 2.0.2 (2026-11-24)
 
 - The exact widget position (desktop and mobile) now accepts 0 - 500 px, up from 0 - 250 px.
 - The exact icon size now accepts 24 - 150 px, up from 20 - 150 px.
