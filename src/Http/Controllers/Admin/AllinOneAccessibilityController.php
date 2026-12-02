@@ -3,7 +3,9 @@
 namespace SkynetTechnologies\AllinOneAccessibility\Http\Controllers\Admin;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use SkynetTechnologies\AllinOneAccessibility\Services\SkynetWidget;
@@ -73,6 +75,7 @@ class AllinOneAccessibilityController extends Controller
                 'iconBase' => asset(self::ASSET_DIR.'/images/icons').'/',
                 'defaultColor' => config('allinoneaccessibility.default_color'),
                 'routeUrl' => route('admin.allinoneaccessibility.route'),
+                'dashboardUrl' => route('admin.allinoneaccessibility.dashboard'),
                 'csrfToken' => csrf_token(),
                 'apiUpdateUrl' => config('allinoneaccessibility.api_base').'widget-setting-update-platform',
                 'geoApiUrl' => config('allinoneaccessibility.geo_api'),
@@ -95,7 +98,7 @@ class AllinOneAccessibilityController extends Controller
 
         $action = (string) $request->query('action', '');
 
-        if (! in_array($action, ['fetchWidgetSettings', 'registerDomain', 'getDashboardLink', 'fetchScanDetails'], true)) {
+        if (! in_array($action, ['fetchWidgetSettings', 'registerDomain', 'fetchScanDetails'], true)) {
             return response()->json(['error' => 'Unknown action.']);
         }
 
@@ -106,11 +109,31 @@ class AllinOneAccessibilityController extends Controller
         $result = match ($action) {
             'fetchWidgetSettings' => $this->widget->fetchWidgetSettings($fields),
             'registerDomain' => $this->widget->registerDomain($fields),
-            'getDashboardLink' => $this->widget->getDashboardLink($fields),
             'fetchScanDetails' => $this->widget->getScanDetails($fields),
         };
 
         return response()->json($result);
+    }
+
+    /**
+     * "Dashboard" button: redirect the new tab to this store's dashboard sign-in link, or show an
+     * error page; the link is asked for only on the click and never reaches the page's JavaScript.
+     */
+    public function dashboard(Request $request): RedirectResponse|Response
+    {
+        $url = is_scalar($request->query('url')) ? (string) $request->query('url') : '';
+
+        $result = SkynetWidget::normalizeDomain($url) === $this->websiteDomain()
+            ? $this->widget->dashboardRedirect(['url' => $url])
+            : ['status' => 403, 'error' => 'This website domain does not belong to this store.'];
+
+        $headers = ['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer'];
+
+        if (isset($result['location'])) {
+            return redirect()->away($result['location'], 302, $headers);
+        }
+
+        return response()->view('allinoneaccessibility::admin.dashboard-error', ['message' => $result['error']], $result['status'], $headers);
     }
 
     /**

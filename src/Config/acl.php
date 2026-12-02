@@ -12,6 +12,7 @@ return [
         'route' => [
             'admin.allinoneaccessibility.index',
             'admin.allinoneaccessibility.route',
+            'admin.allinoneaccessibility.dashboard',
         ],
         'sort' => 1,
     ],

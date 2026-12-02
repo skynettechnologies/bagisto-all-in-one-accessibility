@@ -13,7 +13,7 @@
 (function (AIOA, document) {
   'use strict';
 
-  const { $, $$, parseHex, checkedValue, checkRadio, positionValue, wholeNumber, wholeNumberField, requiredFields } = AIOA.util;
+  const { $, $$, parseHex, checkedValue, checkRadio, positionValue, firstSide, wholeNumber, wholeNumberField, requiredFields } = AIOA.util;
   const state = AIOA.state;
   const config = AIOA.config;
 
@@ -51,7 +51,7 @@
       widget_icon_size: result.widget_icon_size || defaults.widget_icon_size,
       widget_size: result.widget_size || defaults.widget_size,
       widget_icon_size_custom: wholeNumber(result.widget_icon_size_custom, '') || '',
-      // Offsets stay null when not saved, so a side saved with 0 px is still known (see fill)
+      // null: that side was not saved (a saved 0 stays 0, see fill)
       widget_position_top: wholeNumber(result.widget_position_top, null),
       widget_position_bottom: wholeNumber(result.widget_position_bottom, null),
       widget_position_left: wholeNumber(result.widget_position_left, null),
@@ -79,25 +79,15 @@
 
     $('#widget_icon_size_custom').value = settings.widget_icon_size_custom;
 
-    // Exact offsets: right wins over left and bottom over top, but only a positive value wins.
-    // With 0 px the side that was saved is kept: saving sends only the chosen side, and the
-    // API stores the other one as null (left 0 / right null loads as "To the left", 0 px).
-    const toLeft = startSide(settings.widget_position_left, settings.widget_position_right);
-    $('#custom_position_x_value').value = (toLeft ? settings.widget_position_left : settings.widget_position_right) || 0;
-    $('#custom_position_x_dir').value = toLeft ? 'cust-pos-to-the-left' : 'cust-pos-to-the-right';
+    // Exact offsets: the saved side of each axis, also when it was saved as 0 (AIOA.util.firstSide).
+    // Right wins over left and bottom over top; nothing saved: To the right / To the bottom, 0 px.
+    const right = firstSide(settings.widget_position_right, settings.widget_position_left);
+    $('#custom_position_x_value').value = Math.max((right ? settings.widget_position_right : settings.widget_position_left) || 0, 0);
+    $('#custom_position_x_dir').value = right ? 'cust-pos-to-the-right' : 'cust-pos-to-the-left';
 
-    const toTop = startSide(settings.widget_position_top, settings.widget_position_bottom);
-    $('#custom_position_y_value').value = (toTop ? settings.widget_position_top : settings.widget_position_bottom) || 0;
-    $('#custom_position_y_dir').value = toTop ? 'cust-pos-to-the-upper' : 'cust-pos-to-the-lower';
-  }
-
-  /**
-   * True when an axis uses its start side (left / top) instead of its end side (right / bottom):
-   * the end side has no positive value, and the start side has one, or is the only side saved
-   * (a whole number, 0 included, while the end side is null). Otherwise the end side is used.
-   */
-  function startSide(start, end) {
-    return !(end > 0) && (start > 0 || (start !== null && end === null));
+    const bottom = firstSide(settings.widget_position_bottom, settings.widget_position_top);
+    $('#custom_position_y_value').value = Math.max((bottom ? settings.widget_position_bottom : settings.widget_position_top) || 0, 0);
+    $('#custom_position_y_dir').value = bottom ? 'cust-pos-to-the-lower' : 'cust-pos-to-the-upper';
   }
 
   /**

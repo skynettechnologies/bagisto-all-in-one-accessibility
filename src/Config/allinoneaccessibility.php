@@ -32,10 +32,6 @@ return [
     // without one (HTTP 406)
     'user_agent' => 'AIOA-Settings/1.0',
 
-    // Settings endpoint the widget itself reads. Unlike widget-settings above, it returns
-    // the widget position for mobile, so a paid plan's mobile fields are read from here.
-    'widget_settings_api' => 'https://freeada.skynettechnologies.com/api/widget-settings',
-
     // Plan details of a website (paid plans). Its "manage_domain" is the dashboard sign-in
     // link opened by the "Dashboard" button. POST "domain" (plain, not base64).
     'check_website_api' => 'https://ada.skynettechnologies.us/check-website',

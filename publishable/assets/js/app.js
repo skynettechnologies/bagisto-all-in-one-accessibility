@@ -134,14 +134,10 @@
 
     AIOA.form.fill(AIOA.form.settingsFrom(result));
     AIOA.paid.fill(result);
-    AIOA.plan.render(result.is_free_widget);
+    AIOA.plan.render(result.is_free_widget, result.plan_expired);
     AIOA.form.setDirty(false);
     AIOA.ui.setView('settings_block');
-
-    // Paid plan: load the Dashboard link now, so the button opens it without waiting
-    if (state.isPaid) {
-      AIOA.dashboard.load();
-    }
+    // The Dashboard sign-in link is asked for only when the button is clicked (dashboard.js)
   }
 
   $('#retry-btn').addEventListener('click', loadSettings);

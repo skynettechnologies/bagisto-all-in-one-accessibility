@@ -18,4 +18,7 @@ Route::group([
 
     Route::post('route', [AllinOneAccessibilityController::class, 'route'])
         ->name('admin.allinoneaccessibility.route');
+
+    Route::get('dashboard', [AllinOneAccessibilityController::class, 'dashboard'])
+        ->name('admin.allinoneaccessibility.dashboard');
 });

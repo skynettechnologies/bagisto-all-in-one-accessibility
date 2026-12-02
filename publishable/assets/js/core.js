@@ -32,6 +32,9 @@
     iconBase: boot.iconBase || 'assets/images/icons/', // bundled icons (assets/images/icons)
     defaultColor: boot.defaultColor || '420083',
     routeUrl: boot.routeUrl || 'route.php', // server route, from the layout ("route.php" in PHP, "route" in Python / Node.js)
+    // "Dashboard" button: route action that redirects to the dashboard sign-in link (server versions).
+    // Empty in the HTML version, which has no server: it asks route.js for the link on the click.
+    dashboardUrl: boot.dashboardUrl || '',
     apiUpdateUrl: boot.apiUpdateUrl || 'https://ada.skynettechnologies.us/api/widget-setting-update-platform',
     geoApiUrl: boot.geoApiUrl || 'https://ipapi.co/json', // EU check (in_eu), only before a website is registered
 
@@ -107,6 +110,22 @@
      */
     positionValue(value) {
       return String(value || '').replace(/^middel_/, 'middle_');
+    },
+
+    /**
+     * Side of one axis an exact offset was saved on: true for the first side (right / bottom),
+     * false for the second (left / top). The API keeps a saved 0 as 0 and stores the side that
+     * was not chosen as null, so "To the left, 0 px" is told apart from nothing saved:
+     * a value above 0 wins first (the first side when both have one), then a side saved as 0.
+     * Nothing saved: the first side.
+     */
+    firstSide(first, second) {
+      const a = util.wholeNumber(first, null);
+      const b = util.wholeNumber(second, null);
+      if (a > 0) return true;
+      if (b > 0) return false;
+      if (a === 0) return true;
+      return b !== 0;
     },
 
     /** Whole number from a field or API value ("40", 40.7, "0.500" -> 40, 40, 0); fallback when empty or not a number */

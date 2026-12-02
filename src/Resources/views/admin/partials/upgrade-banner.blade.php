@@ -11,7 +11,7 @@
         <div class="aioa-upgrade-intro">
             <p class="aioa-upgrade-tag"><i aria-hidden="true"></i>Free plan active</p>
             <h2 id="upgrade-title">With 24 Features</h2>
-            <p>Upgrade to unlock <strong>90+ Premium Accessibility Features</strong> and make your website even more inclusive.</p>
+            <p>Upgrade to unlock <strong>100+ Premium Accessibility Features</strong> and make your website even more inclusive.</p>
             <ul class="aioa-upgrade-points">
                 <li>190+ Supported languages</li>
                 <li>12 Accessibility Profiles</li>

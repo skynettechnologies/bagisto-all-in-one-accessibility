@@ -8,21 +8,6 @@ use Illuminate\Support\Facades\Http;
 class SkynetWidget
 {
     /**
-     * Widget position for mobile fields, which widget-settings leaves out (see withMobileFields()).
-     */
-    private const MOBILE_FIELDS = [
-        'is_mobile_position',
-        'is_widget_custom_position_mobile',
-        'widget_position_mobile',
-        'widget_position_top_mobile',
-        'widget_position_bottom_mobile',
-        'widget_position_left_mobile',
-        'widget_position_right_mobile',
-        'widget_position_vertical_center_offset_mobile',
-        'widget_position_horizontal_center_offset_mobile',
-    ];
-
-    /**
      * Normalize input such as "https://www.Example.com/shop" to "www.example.com".
      */
     public static function normalizeDomain(?string $value): string
@@ -107,32 +92,33 @@ class SkynetWidget
     }
 
     /**
-     * Dashboard sign-in link of a paid plan ("manage_domain" from check-website); the api_key and
-     * the rest of the answer are never passed on.
+     * "Dashboard" button: the dashboard sign-in link ("manage_domain" from check-website) to redirect
+     * the new tab to, or an HTTP status and message; api_key and the rest never leave the server.
      *
      * @param  array  $req  ['url' => domain]
+     * @return array ['location' => 'https://...'] | ['status' => 400 | 404 | 502, 'error' => '...']
      */
-    public function getDashboardLink(array $req): array
+    public function dashboardRedirect(array $req): array
     {
         $url = self::normalizeDomain($req['url'] ?? '');
 
         if (! self::isValidDomain($url)) {
-            return ['error' => 'A valid domain is required, for example example.com or localhost.'];
+            return ['status' => 400, 'error' => 'A valid domain is required, for example example.com or localhost.'];
         }
 
         $res = $this->post(config('allinoneaccessibility.check_website_api'), ['domain' => $url]);
 
         if ($res === null) {
-            return ['error' => 'Unable to load the dashboard link right now.'];
+            return ['status' => 502, 'error' => 'Unable to load the dashboard link right now.'];
         }
 
         $link = (string) ($res['manage_domain'] ?? '');
 
-        if (! preg_match('#^https://#i', $link)) {
-            return ['error' => 'No dashboard link was found for '.$url.'.'];
+        if (! preg_match('#^https://\S+$#i', $link)) {
+            return ['status' => 404, 'error' => 'No dashboard link was found for '.$url.'.'];
         }
 
-        return ['link' => $link];
+        return ['location' => $link];
     }
 
     /**
@@ -230,34 +216,26 @@ class SkynetWidget
             return null;
         }
 
-        return $this->withMobileFields($url, $res['Data']);
+        return $this->withPlanStatus($url, $res['Data']);
     }
 
     /**
-     * Add the widget position for mobile of a paid plan from the widget's own settings endpoint;
-     * fields widget-settings already sent win, and a failed call keeps the settings as they are.
+     * Add plan_expired to the settings of a paid plan: widget-settings keeps is_free_widget = 0 after
+     * a plan expires, while check-website says plan_status "expired" (status 3); unknown stays paid.
      */
-    private function withMobileFields(string $url, array $data): array
+    private function withPlanStatus(string $url, array $data): array
     {
         if ((int) ($data['is_free_widget'] ?? 0) === 1) {
             return $data;
         }
 
-        $res = $this->post(config('allinoneaccessibility.widget_settings_api'), ['website_url' => $url]);
-        $widget = $res['Data'] ?? null;
+        $res = $this->post(config('allinoneaccessibility.check_website_api'), ['domain' => $url]);
 
-        if (! is_array($widget)) {
-            return $data;
-        }
-
-        foreach (self::MOBILE_FIELDS as $field) {
-            if (
-                ! array_key_exists($field, $data)
-                && array_key_exists($field, $widget)
-            ) {
-                $data[$field] = $widget[$field];
-            }
-        }
+        $data['plan_expired'] = is_array($res)
+            && (
+                strtolower(trim((string) ($res['plan_status'] ?? ''))) === 'expired'
+                || (int) ($res['status'] ?? 0) === 3
+            );
 
         return $data;
     }
