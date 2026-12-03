@@ -16,5 +16,10 @@
             Upgrade to Paid Plan
             <span class="visually-hidden">(opens in a new tab)</span>
         </a>
+        <!-- Expired paid plan: renew from the dashboard instead (js/plan.js, js/dashboard.js) -->
+        <button type="button" class="aioa-btn aioa-btn-primary" data-aioa-dashboard data-expired-dashboard hidden>
+            Dashboard
+            <span class="visually-hidden">(opens in a new tab)</span>
+        </button>
     </div>
 </div>

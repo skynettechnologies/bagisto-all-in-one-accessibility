@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.5 (2026-12-03)
+
+- Expired paid plans show a **Dashboard** button instead of "Upgrade to Paid Plan", on the upgrade banner and on the locked Paid Features and Accessibility Score tabs. It opens the admin's Skynet dashboard (the same sign-in redirect as the paid plan's Dashboard button), where the plan is renewed. The expired texts now say to renew from the dashboard. Free plans keep "Upgrade to Paid Plan".
+
 ## 2.0.4 (2026-12-02)
 
 Built on the All in One Accessibility settings page update of 2 December 2026.

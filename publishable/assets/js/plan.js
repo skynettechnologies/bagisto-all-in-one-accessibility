@@ -6,7 +6,8 @@
  *                 carry the website, email and name (upgradeLinks)
  *   paid plan  -> paid card with "Dashboard"      (#paid_plan_block)
  *   expired paid plan (plan_expired, from check-website) -> shown like the free plan,
- *                 with "Paid plan expired" texts on the banner and the lock cards
+ *                 with "Paid plan expired" texts on the banner and the lock cards, and a
+ *                 "Dashboard" button (renew the plan there) instead of "Upgrade to Paid Plan"
  * plus the "Widget installed on <domain>" line.
  * Tabs (AIOA.tabs.setPlan): a paid plan starts with Accessibility Score;
  * on the free plan Paid Features and Accessibility Score are locked.
@@ -56,11 +57,15 @@
   const EXPIRED_TEXTS = [
     ['#free_plan_upgrade_block .aioa-upgrade-tag', '<i aria-hidden="true"></i>Paid plan expired'],
     ['#upgrade-title', 'Your paid plan has expired'],
-    ['#free_plan_upgrade_block .aioa-upgrade-intro > p:not(.aioa-upgrade-tag)', 'Upgrade again to unlock <strong>100+ Premium Accessibility Features</strong>. Paid Features and Accessibility Score are locked until then.'],
-    ['.aioa-lock-text', 'Your paid plan has expired. Upgrade to view all 100+ features again.']
+    ['#free_plan_upgrade_block .aioa-upgrade-intro > p:not(.aioa-upgrade-tag)', 'Renew your plan from your dashboard to unlock <strong>100+ Premium Accessibility Features</strong> again. Paid Features and Accessibility Score are locked until then.'],
+    ['.aioa-lock-text', 'Your paid plan has expired. Renew it from your dashboard to view all 100+ features again.']
   ];
 
-  /** Expired paid plan texts on (true) or the free plan texts back (false) */
+  /**
+   * Expired paid plan texts on (true) or the free plan texts back (false). An expired plan is
+   * renewed from the dashboard: its "Dashboard" buttons ([data-expired-dashboard], opened by
+   * dashboard.js) replace the "Upgrade to Paid Plan" links ([data-upgrade-link]).
+   */
   function expiredTexts(expired) {
     EXPIRED_TEXTS.forEach(([selector, html]) => {
       $$(selector).forEach((element) => {
@@ -75,6 +80,12 @@
     });
     $$('#free_plan_upgrade_block .aioa-upgrade-cta small').forEach((element) => {
       element.hidden = expired;
+    });
+    $$('a[data-upgrade-link]').forEach((link) => {
+      link.hidden = expired;
+    });
+    $$('[data-expired-dashboard]').forEach((button) => {
+      button.hidden = !expired;
     });
   }
 

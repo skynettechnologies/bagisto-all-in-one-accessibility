@@ -10,3 +10,6 @@
 
 /* Lock card: stays clear of the fixed admin header while the tab scrolls */
 .aioa-app .aioa-lock-card { top: 86px; }
+
+/* "Dashboard" button of an expired plan on the upgrade banner: the white link style on a <button> */
+.aioa-app button.aioa-btn-white { border: 0; cursor: pointer; }

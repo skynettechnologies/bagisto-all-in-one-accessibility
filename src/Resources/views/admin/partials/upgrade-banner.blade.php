@@ -23,6 +23,12 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 <span class="visually-hidden">(opens in a new tab)</span>
             </a>
+            <!-- Expired paid plan: renew from the dashboard instead (js/plan.js, js/dashboard.js) -->
+            <button type="button" class="aioa-btn-white" data-aioa-dashboard data-expired-dashboard hidden>
+                Dashboard
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <span class="visually-hidden">(opens in a new tab)</span>
+            </button>
             <small>10-day free trial &middot; Cancel anytime</small>
         </div>
     </div>
