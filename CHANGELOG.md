@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.6 (2026-12-03)
+
+- Fixed: after an update without `vendor:publish`, the settings page ran the previous version's scripts. Dashboard then failed with "Unknown action.", expired plans showed as active, and expired plans kept the "Upgrade to Paid Plan" link instead of Dashboard. The settings page now checks its files in `public/vendor/allinoneaccessibility` and copies the new ones there when they are missing or out of date. If the web server can't write there, it shows the publish command.
+- Fixed: Web Pages Scanned showed the scanned pages out of the selected pages (10 / 10). It now shows them out of all the site's pages (10 / 37), as the dashboard and the PDF report do.
+- Fixed: Alt Text Remediated also counted images that already had an alt text (6 / 6). It now counts the images given an alt text or marked decorative, out of those plus the images still missing one (2 / 2), as the dashboard does.
+- An exact icon size saved below 24 px, including the API's default of 20 px for a new website, now loads as 24 px instead of failing the 24 - 150 px check.
+
 ## 2.0.5 (2026-12-03)
 
 - Expired paid plans show a **Dashboard** button instead of "Upgrade to Paid Plan", on the upgrade banner and on the locked Paid Features and Accessibility Score tabs. It opens the admin's Skynet dashboard (the same sign-in redirect as the paid plan's Dashboard button), where the plan is renewed. The expired texts now say to renew from the dashboard. Free plans keep "Upgrade to Paid Plan".

@@ -11,7 +11,7 @@
       $aioa             config('allinoneaccessibility')
       $iconBase         URL of the icon folder, with a trailing slash
       $styles, $scripts asset URLs in load order
-      $assetsPublished  false until the assets are published
+      $assetsPublished  false when the assets are missing or out of date and could not be copied
       $boot             data for js/core.js: domain, admin name and email, URLs, CSRF token
 --}}
 @php

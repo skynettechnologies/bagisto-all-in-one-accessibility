@@ -41,6 +41,15 @@
    * Settings <-> form
    * ======================================================================= */
 
+  /**
+   * Saved exact icon size kept within 24 - 150 px: the API's default for a new website (20) and
+   * sizes saved before 24 px was the minimum load as 24. Nothing saved stays empty.
+   */
+  function exactSize(value) {
+    const size = wholeNumber(value, null);
+    return size === null || size <= 0 ? '' : Math.min(Math.max(size, SIZE_MIN), SIZE_MAX);
+  }
+
   /** Normalize a widget settings response; anything missing falls back to the defaults */
   function settingsFrom(result) {
     const defaults = config.defaults;
@@ -50,7 +59,7 @@
       widget_icon_type: result.widget_icon_type || defaults.widget_icon_type,
       widget_icon_size: result.widget_icon_size || defaults.widget_icon_size,
       widget_size: result.widget_size || defaults.widget_size,
-      widget_icon_size_custom: wholeNumber(result.widget_icon_size_custom, '') || '',
+      widget_icon_size_custom: exactSize(result.widget_icon_size_custom),
       // null: that side was not saved (a saved 0 stays 0, see fill)
       widget_position_top: wholeNumber(result.widget_position_top, null),
       widget_position_bottom: wholeNumber(result.widget_position_bottom, null),

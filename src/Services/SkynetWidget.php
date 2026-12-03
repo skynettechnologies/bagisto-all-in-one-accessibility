@@ -260,7 +260,7 @@ class SkynetWidget
 
     /**
      * Score card values from the scanner's "Data": score 0 - 99 with its level, violations from the
-     * summary (or the checks), alt text from check-website, and pages scanned.
+     * summary (or the checks), alt text from check-website, and pages scanned out of the site's pages.
      */
     private function scoreSummary(array $data, $altCount): array
     {
@@ -281,7 +281,7 @@ class SkynetWidget
             'alt_text' => $this->altText($altCount),
             'pages' => [
                 'scanned' => (int) ($data['total_scan_pages'] ?? 0),
-                'total' => (int) ($data['total_selected_pages'] ?? $data['total_pages'] ?? 0),
+                'total' => (int) ($data['total_pages'] ?? $data['total_selected_pages'] ?? 0),
             ],
             'last_scan' => (string) ($data['last_scan'] ?? ''),
             'report_url' => preg_match('#^https://#i', $reportUrl) ? $reportUrl : '',
@@ -328,8 +328,8 @@ class SkynetWidget
     }
 
     /**
-     * Alt Text Remediated from check-website's alt_count: only images with a missing alt tag still
-     * need work, and no alt_count gives 0 / 0.
+     * Alt Text Remediated from check-website's alt_count, counted as the dashboard does: images given an
+     * alt text or marked decorative, out of those plus the ones still missing one (no alt_count: 0 / 0).
      */
     private function altText($altCount): array
     {
@@ -337,7 +337,7 @@ class SkynetWidget
 
         $images = fn (string $key): int => max(0, (int) ($count[$key] ?? 0));
 
-        $fixed = $images('total_decorative_images') + $images('total_update_alt_text') + $images('total_other_images');
+        $fixed = $images('total_decorative_images') + $images('total_update_alt_text');
 
         return $this->ratio($fixed, $fixed + $images('total_missing_alt_tag'));
     }

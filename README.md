@@ -117,6 +117,8 @@ php artisan responsecache:clear
 
 `responsecache:clear` empties Bagisto's full page cache, so the widget also shows on storefront pages that were cached before the install.
 
+Run Step 2 again after every update (`composer update skynettechnologies/bagisto-all-in-one-accessibility`). If it is skipped, the settings page copies its updated files to `public/vendor/allinoneaccessibility` itself, as long as the web server can write to that folder.
+
 **Step 3:** Open **All in One Accessibility** in the admin menu, right below Dashboard. The first visit registers your store's domain for the free widget.
 
 **Manual installation (without Packagist)**

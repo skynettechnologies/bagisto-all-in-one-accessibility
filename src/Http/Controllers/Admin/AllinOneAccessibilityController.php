@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\File;
 use Illuminate\View\View;
 use SkynetTechnologies\AllinOneAccessibility\Services\SkynetWidget;
 
@@ -16,6 +17,11 @@ class AllinOneAccessibilityController extends Controller
      * Folder under public/ that holds the published assets.
      */
     public const ASSET_DIR = 'vendor/allinoneaccessibility';
+
+    /**
+     * Package folder whose files are published to ASSET_DIR.
+     */
+    public const ASSET_SOURCE = __DIR__.'/../../../../publishable/assets';
 
     /**
      * Stylesheets in cascade order.
@@ -62,12 +68,14 @@ class AllinOneAccessibilityController extends Controller
     {
         $admin = auth()->guard('admin')->user();
 
+        $assetsPublished = $this->publishAssets();
+
         return view('allinoneaccessibility::admin.index', [
             'aioa' => config('allinoneaccessibility'),
             'iconBase' => asset(self::ASSET_DIR.'/images/icons').'/',
             'styles' => array_map(fn ($file) => $this->assetUrl('css/'.$file), self::STYLES),
             'scripts' => array_map(fn ($file) => $this->assetUrl('js/'.$file), self::SCRIPTS),
-            'assetsPublished' => is_file(public_path(self::ASSET_DIR.'/js/core.js')),
+            'assetsPublished' => $assetsPublished,
             'boot' => [
                 'domain' => $this->websiteDomain(),
                 'name' => (string) ($admin->name ?? ''),
@@ -158,6 +166,41 @@ class AllinOneAccessibilityController extends Controller
         }
 
         return '';
+    }
+
+    /**
+     * True when the published assets match this version's, after copying them over when they are
+     * missing or left from an earlier version (an update without vendor:publish).
+     */
+    protected function publishAssets(): bool
+    {
+        if ($this->assetsCurrent()) {
+            return true;
+        }
+
+        rescue(fn () => File::copyDirectory(self::ASSET_SOURCE, public_path(self::ASSET_DIR)), null, false);
+
+        return $this->assetsCurrent();
+    }
+
+    /**
+     * True when every file of the package's assets has a published copy with the same content.
+     */
+    protected function assetsCurrent(): bool
+    {
+        foreach (File::allFiles(self::ASSET_SOURCE) as $file) {
+            $copy = public_path(self::ASSET_DIR.'/'.$file->getRelativePathname());
+
+            if (
+                ! is_file($copy)
+                || filesize($copy) !== $file->getSize()
+                || md5_file($copy) !== md5_file($file->getPathname())
+            ) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
